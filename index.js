@@ -38,8 +38,24 @@ app.post('/results', async (req, res) => {
   }
 })
 
+app.get('/results/summary', async (req, res) => {
+  try {
+    const [summary] = await Results.aggregate([
+      { $group: { _id: null, average: { $avg: '$resultNumber' }, count: { $sum: 1 } } },
+    ])
+    res.send({
+      average: summary ? Math.round(summary.average * 10) / 10 : 0,
+      count: summary ? summary.count : 0,
+    })
+  } catch (err) {
+    res.status(500).send({ message: err.message })
+  }
+})
+
+app.get('/', (req, res) => res.send('Rating API'))
+
 // Server
-app.listen(4000, () => {
+app.listen(process.env.PORT || 4000, () => {
   console.log('Ready at http://localhost:4000')
   connectToDB()
 })
